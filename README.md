@@ -16,6 +16,7 @@ npm install
 
 ### Available Scripts
 
+- `npm start`: Starts a local HTTPS development server using [Servør](https://github.com/lukejacksonn/servor) (`https://localhost:8080`).
 - `npm run format`: Automatically formats project files using [Prettier](https://prettier.io/).
 - `npm run format:check`: Checks that all files adhere to Prettier formatting rules.
 

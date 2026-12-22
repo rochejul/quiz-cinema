@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Application de quizz sur le cinéma",
   "scripts": {
+    "start": "servor --secure",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -18,6 +19,7 @@
   },
   "homepage": "https://github.com/rochejul/quiz-cinema#readme",
   "devDependencies": {
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "servor": "4.0.2"
   }
 }
