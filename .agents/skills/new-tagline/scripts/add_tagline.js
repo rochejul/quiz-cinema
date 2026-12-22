@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * Helper script to append a new question to `quizData` in `index.html`.
+ * Helper script to append a new question to `quiz/movies/taglines-v1.json`.
+ * Downloads the poster image from `--poster` and embeds it as a base64 data URI.
  *
  * Usage:
  *   node .agents/skills/new-tagline/scripts/add_tagline.js \
@@ -34,7 +35,68 @@ function parseArgs() {
   return params;
 }
 
-function main() {
+function detectMimeFromBuffer(buf, headerType) {
+  if (
+    buf.length >= 3 &&
+    buf[0] === 0xff &&
+    buf[1] === 0xd8 &&
+    buf[2] === 0xff
+  ) {
+    return 'image/jpeg';
+  }
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47
+  ) {
+    return 'image/png';
+  }
+  if (
+    buf.length >= 12 &&
+    buf.toString('ascii', 0, 4) === 'RIFF' &&
+    buf.toString('ascii', 8, 12) === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  if (buf.length >= 6 && buf.toString('ascii', 0, 3) === 'GIF') {
+    return 'image/gif';
+  }
+  if (headerType && headerType.startsWith('image/')) {
+    return headerType.split(';')[0].trim();
+  }
+  return null;
+}
+
+async function fetchPosterAsDataUri(url) {
+  const res = await fetch(url, {
+    redirect: 'follow',
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  }
+
+  const buf = Buffer.from(await res.arrayBuffer());
+  const contentType = res.headers.get('content-type') || '';
+  const mime = detectMimeFromBuffer(buf, contentType);
+  if (!mime) {
+    throw new Error(
+      `URL did not return a recognized image (content-type: "${contentType}", size: ${buf.length})`
+    );
+  }
+
+  return `data:${mime};base64,${buf.toString('base64')}`;
+}
+
+async function main() {
   const params = parseArgs();
   const { tagline, answer, poster, choices } = params;
 
@@ -62,32 +124,45 @@ function main() {
     process.exit(1);
   }
 
-  const indexPath = path.resolve(__dirname, '../../../../index.html');
-  if (!fs.existsSync(indexPath)) {
-    console.error(`Error: index.html not found at ${indexPath}`);
+  const quizPath = path.resolve(
+    __dirname,
+    '../../../../quiz/movies/taglines-v1.json'
+  );
+  if (!fs.existsSync(quizPath)) {
+    console.error(`Error: taglines-v1.json not found at ${quizPath}`);
     process.exit(1);
   }
 
-  const html = fs.readFileSync(indexPath, 'utf-8');
-
-  // Match closing bracket of quizData = [ ... ];
-  const quizDataMatch = html.match(/const\s+quizData\s*=\s*\[([\s\S]*?)\];/);
-  if (!quizDataMatch) {
-    console.error('Error: Could not locate quizData array in index.html');
+  const quizData = JSON.parse(fs.readFileSync(quizPath, 'utf-8'));
+  if (!Array.isArray(quizData)) {
+    console.error(
+      'Error: quiz/movies/taglines-v1.json must contain a JSON array'
+    );
     process.exit(1);
   }
 
-  const newEntry = `        {
-          tagline: ${JSON.stringify(tagline)},
-          answer: ${JSON.stringify(answer)},
-          poster: ${JSON.stringify(poster)},
-          choices: ${JSON.stringify(choicesList, null, 12).replace(/\n\s*/g, ' ')},
-        },\n      ];`;
+  let base64;
+  try {
+    base64 = await fetchPosterAsDataUri(poster);
+  } catch (err) {
+    console.error(`Error downloading poster from ${poster}: ${err.message}`);
+    process.exit(1);
+  }
 
-  const updatedHtml = html.replace(/\n\s*\];/, `\n${newEntry}`);
+  quizData.push({
+    tagline,
+    answer,
+    poster: {
+      src: poster,
+      base64,
+    },
+    choices: choicesList,
+  });
 
-  fs.writeFileSync(indexPath, updatedHtml, 'utf-8');
-  console.log(`Successfully added "${answer}" to quizData in index.html.`);
+  fs.writeFileSync(quizPath, `${JSON.stringify(quizData, null, 2)}\n`, 'utf-8');
+  console.log(
+    `Successfully added "${answer}" to quiz/movies/taglines-v1.json.`
+  );
 
   // Auto-format using project prettier script
   try {

@@ -201,185 +201,32 @@
     </div>
 
     <script>
-      // List of questions with official French poster taglines
-      const quizData = [
-        {
-          tagline: "L'innocence est la première victime de la guerre.",
-          answer: 'Platoon',
-          poster:
-            'https://media.senscritique.com/media/000012235259/300/platoon.jpg',
-          choices: [
-            'Platoon',
-            'Full Metal Jacket',
-            'Apocalypse Now',
-            "Voyage au bout de l'enfer",
-          ],
-        },
-        {
-          tagline: 'Rien sur terre ne pouvait les séparer.',
-          answer: 'Titanic',
-          poster:
-            'https://media.senscritique.com/media/000021973040/300/titanic.png',
-          choices: ['Titanic', 'Ghost', 'Armageddon', 'Pearl Harbor'],
-        },
-        {
-          tagline: 'Ils sont venus, ils ont bu, ils ne se souviennent plus...',
-          answer: 'Very Bad Trip',
-          poster:
-            'https://media.senscritique.com/media/000020071499/300/very_bad_trip.jpg',
-          choices: [
-            'Very Bad Trip',
-            'Good Morning England',
-            'Projet X',
-            'Mes meilleures amies',
-          ],
-        },
-        {
-          tagline: 'Les secours sont à 225 millions de kilomètres',
-          answer: 'Seul sur Mars',
-          poster:
-            'https://media.senscritique.com/media/000023614973/300/seul_sur_mars.png',
-          choices: [
-            'Interstellar',
-            'Seul sur Mars',
-            'Gravity',
-            'Premier Contact',
-          ],
-        },
-        {
-          tagline: "Le prochain pas de l'homme sera le plus grand.",
-          answer: 'Interstellar',
-          poster:
-            'https://media.senscritique.com/media/000022626458/300/interstellar.png',
-          choices: ['Seul sur Mars', 'Interstellar', 'Contact', 'First Man'],
-        },
-        {
-          tagline: 'Elle fut la première',
-          answer: 'Les dents de la mer',
-          poster:
-            'https://fr.web.img6.acsta.net/pictures/210/242/21024272_20130802174854374.jpg',
-          choices: [
-            'Piranha',
-            'Les dents de la mer',
-            'En eaux troubles',
-            'Deep Blue Sea',
-          ],
-        },
-        {
-          tagline: 'Pour cette mission, son nom de code sera : Choc nourrice',
-          answer: 'Baby-Sittor',
-          poster:
-            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-2T8KlGzG9drBf2MnHYmLcWOP0Bv8GN9ixiC4mo2YEQ&s=10',
-          choices: [
-            'Baby-Sittor',
-            'Un flic à la maternelle',
-            'Mary Poppins',
-            'Mrs. Doubtfire',
-          ],
-        },
-        {
-          tagline: 'Il y a des jours comme ça...',
-          answer: 'Une journée en enfer',
-          poster:
-            'https://fr.web.img6.acsta.net/medias/nmedia/18/36/04/16/18686568.jpg',
-          choices: [
-            'Piège de cristal',
-            'Une journée en enfer',
-            'Expendables',
-            'Equalizer',
-          ],
-        },
-        {
-          tagline:
-            "Jamais à temps à l'école, Jamais à temps à la maison. Un jour, il se retrouve complètement hors du temps",
-          answer: 'Retour vers le futur',
-          poster:
-            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDKz5dSEGqjOa93m29iHIKAkp0BVJBATGWUO490CLLCA&s=10',
-          choices: [
-            'Retour vers le futur',
-            "L'Effet papillon",
-            'Terminator',
-            'La Machine à explorer le temps',
-          ],
-        },
-        {
-          tagline: 'Sympa ta planète... On la prend !',
-          answer: 'Mars Attacks!',
-          poster:
-            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNC0dWzbWGujLGeHq2tWVc1aOI44ziktI1G9Cx4CDMzQ&s=10',
-          choices: [
-            'Independence Day',
-            'Mars Attacks!',
-            'Men in Black',
-            'La Soupe aux choux',
-          ],
-        },
-        {
-          tagline: 'Vous connaissez le nom. Vous connaissez le numéro',
-          answer: 'GoldenEye',
-          poster:
-            'https://cinedweller.com/wp-content/uploads/2019/06/goldeneye-affiche.jpg',
-          choices: [
-            'Demain ne meurt jamais',
-            'GoldenEye',
-            'Casino Royale',
-            'Octopussy',
-          ],
-        },
-        {
-          tagline: `4 mariages, 2 têtes d'enterrement`,
-          answer: `Qu'est-ce qu'on a fait au bon dieu?`,
-          poster:
-            'https://fr.web.img2.acsta.net/pictures/14/03/04/14/58/474265.jpg',
-          choices: [
-            'Le sens de la fête',
-            'Un mariage sans fin',
-            'Mariages!',
-            `Qu'est-ce qu'on a fait au bon dieu?`,
-          ],
-        },
-        {
-          tagline: 'Il revient et il est pas content',
-          answer: 'King Kong 2',
-          poster:
-            'https://www.onrembobine.fr/wp-content/uploads/2017/10/affiche-king-kong-2-lives-Tagline.jpg',
-          choices: [
-            'King Kong 2',
-            'Godzilla',
-            'Rambo 2 : La Mission',
-            'Predator 2',
-          ],
-        },
-        {
-          tagline: 'Le crime est un poison. Voici le remède.',
-          answer: 'Cobra',
-          poster:
-            'https://mesannees8090.wordpress.com/wp-content/uploads/2022/08/image-15.png?w=600',
-          choices: ['Cobra', 'Commando', "L'Arme fatale", "L'Inspecteur Harry"],
-        },
-        {
-          tagline: 'Un indice : le coupable est dans le film',
-          answer: 'Mais qui a tué Pamela Rose ?',
-          poster:
-            'https://www.culturequizz.com/wp-content/uploads/2022/09/affiche1-375x500.jpg',
-          choices: [
-            'Mais qui a tué Pamela Rose ?',
-            'La Cité de la peur',
-            'RRRrrrr!!!',
-            'La Tour Montparnasse infernale',
-          ],
-        },
-      ];
-
+      let quizData = [];
       let currentIndex = 0;
       let score = 0;
+
+      async function loadQuizData() {
+        if (quizData.length > 0) return;
+        const response = await fetch('./quiz/movies/taglines-v1.json');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        quizData = await response.json();
+      }
 
       function showExample() {
         document.getElementById('intro-screen').classList.add('hidden');
         document.getElementById('example-screen').classList.remove('hidden');
       }
 
-      function startQuiz() {
+      async function startQuiz() {
+        try {
+          await loadQuizData();
+        } catch (err) {
+          console.error('Failed to load quiz data:', err);
+          alert('Impossible de charger les questions du quiz.');
+          return;
+        }
         document.getElementById('example-screen').classList.add('hidden');
         document.getElementById('question-screen').classList.remove('hidden');
         currentIndex = 0;
@@ -425,7 +272,7 @@
 
         document.getElementById('answer-title').innerText =
           `Réponse : ${q.answer}`;
-        document.getElementById('answer-poster').src = q.poster;
+        document.getElementById('answer-poster').src = q.poster.base64;
         document.getElementById('poster-container').style.display = 'block';
       }
 

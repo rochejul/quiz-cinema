@@ -40,7 +40,7 @@ The repository includes custom workspace skills in `.agents/skills/`:
 
 #### [`new-tagline`](.agents/skills/new-tagline/SKILL.md)
 
-Adds a new movie tagline question to the quiz. It collects or prompts for the movie title and poster image URL, generates 3 plausible distractors from the same genre/era, inserts the question into `index.html`, and formats the codebase.
+Adds a new movie tagline question to the quiz. It collects or prompts for the movie title and poster image URL, generates 3 plausible distractors from the same genre/era, inserts the question into `quiz/movies/taglines-v1.json`, and formats the codebase.
 
 You can trigger it in three ways:
 
