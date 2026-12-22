@@ -4,273 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quiz Cinéma</title>
-    <style>
-      :root {
-        --bg-color: #121212;
-        --card-bg: #1e1e1e;
-        --surface-bg: rgba(255, 255, 255, 0.04);
-        --border-color: #333;
-        --accent-color: #f39c12;
-        --text-color: #ecf0f1;
-        --muted-color: #b0b8c1;
-        --btn-choice: #2ecc71;
-        --btn-reveal: #e74c3c;
-        --btn-primary: #3498db;
-      }
-      body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background-color: var(--bg-color);
-        color: var(--text-color);
-        margin: 0;
-        padding: 20px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-      }
-      .container {
-        width: 100%;
-        max-width: 720px;
-        background-color: var(--card-bg);
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
-        text-align: center;
-      }
-      h1 {
-        color: var(--accent-color);
-        margin-top: 0;
-        margin-bottom: 10px;
-      }
-      h2 {
-        color: #3498db;
-        font-size: 1.2rem;
-        margin-top: 0;
-      }
-      p {
-        line-height: 1.6;
-      }
-      .subtitle {
-        color: var(--muted-color);
-        margin-top: 0;
-        margin-bottom: 24px;
-      }
-      .theme-section {
-        text-align: left;
-        margin-top: 24px;
-      }
-      .theme-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: var(--text-color);
-        font-size: 1.15rem;
-        margin: 0 0 12px 0;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--border-color);
-      }
-      .quiz-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 14px;
-      }
-      .quiz-card {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-        width: 100%;
-        margin: 0;
-        padding: 18px;
-        background-color: var(--surface-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 10px;
-        color: var(--text-color);
-        text-align: left;
-        cursor: pointer;
-        transition:
-          border-color 0.2s,
-          background 0.2s,
-          transform 0.1s;
-      }
-      .quiz-card:hover:not(:disabled) {
-        border-color: var(--accent-color);
-        background: rgba(243, 156, 18, 0.08);
-        transform: translateY(-2px);
-        filter: none;
-      }
-      .quiz-card:disabled {
-        opacity: 0.65;
-        cursor: wait;
-        transform: none;
-      }
-      .quiz-card-title {
-        font-size: 1.05rem;
-        font-weight: bold;
-        color: var(--accent-color);
-      }
-      .quiz-card-desc {
-        font-size: 0.9rem;
-        font-weight: normal;
-        line-height: 1.45;
-        color: var(--muted-color);
-      }
-      .quiz-card-cta {
-        margin-top: auto;
-        padding-top: 6px;
-        font-size: 0.85rem;
-        font-weight: bold;
-        color: var(--btn-primary);
-      }
-      .status-msg {
-        margin-top: 16px;
-        color: var(--muted-color);
-        font-size: 0.95rem;
-      }
-      .status-msg.error {
-        color: var(--btn-reveal);
-      }
-      .quiz-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 16px;
-        text-align: left;
-      }
-      .quiz-header-info {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-      .quiz-name {
-        font-size: 0.9rem;
-        color: var(--muted-color);
-      }
-      .tagline {
-        font-size: 1.6rem;
-        font-style: italic;
-        margin: 25px 0;
-        color: #fff;
-        background: rgba(255, 255, 255, 0.05);
-        padding: 15px;
-        border-left: 4px solid var(--accent-color);
-        border-radius: 0 8px 8px 0;
-      }
-      button {
-        background-color: var(--btn-primary);
-        color: white;
-        border: none;
-        padding: 12px 24px;
-        margin: 8px 4px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 1rem;
-        font-weight: bold;
-        transition:
-          background 0.2s,
-          transform 0.1s;
-      }
-      button:hover {
-        filter: brightness(1.1);
-        transform: translateY(-1px);
-      }
-      .btn-reveal {
-        background-color: var(--btn-reveal);
-      }
-      .btn-secondary {
-        background-color: transparent;
-        border: 1px solid var(--border-color);
-        color: var(--text-color);
-        padding: 8px 14px;
-        font-size: 0.9rem;
-        margin: 0;
-      }
-      .btn-secondary:hover {
-        border-color: var(--accent-color);
-        filter: none;
-      }
-      .btn-link {
-        display: inline-block;
-        text-decoration: none;
-        border-radius: 6px;
-        font-weight: bold;
-        cursor: pointer;
-        transition:
-          border-color 0.2s,
-          background 0.2s,
-          transform 0.1s;
-      }
-      .app-topbar {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 14px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--border-color);
-      }
-      .btn-host {
-        color: var(--accent-color);
-        border-color: rgba(243, 156, 18, 0.5);
-        background-color: rgba(243, 156, 18, 0.08);
-      }
-      .btn-host:hover {
-        background-color: rgba(243, 156, 18, 0.18);
-        border-color: var(--accent-color);
-      }
-      .choices {
-        display: none;
-        flex-direction: column;
-        gap: 10px;
-        margin-top: 20px;
-      }
-      .choice-btn {
-        background-color: var(--btn-choice);
-        text-align: left;
-        padding: 12px 20px;
-      }
-      .poster-container {
-        display: none;
-        margin-top: 20px;
-        animation: fadeIn 0.4s ease-in-out;
-      }
-      .poster-container img {
-        max-width: 100%;
-        height: 380px;
-        object-fit: contain;
-        border-radius: 8px;
-        border: 2px solid #444;
-        background: #000;
-      }
-      .hidden {
-        display: none !important;
-      }
-      .rules-box {
-        background: rgba(52, 152, 219, 0.1);
-        border: 1px solid #3498db;
-        padding: 15px;
-        border-radius: 8px;
-        margin: 20px 0;
-        text-align: left;
-      }
-      .rules-box h3 {
-        margin-top: 0;
-      }
-      .rules-box ul {
-        margin-bottom: 0;
-      }
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-    </style>
+    <link rel="preload" href="./quiz/catalog.json" as="fetch" crossorigin />
+    <link rel="stylesheet" href="./assets/css/common.css" />
+    <link rel="stylesheet" href="./assets/css/player.css" />
+    <link rel="modulepreload" href="./assets/js/models.js" />
+    <link rel="modulepreload" href="./assets/js/shared.js" />
+    <link rel="modulepreload" href="./assets/js/player.js" />
+    <script type="module" src="./assets/js/player.js"></script>
   </head>
   <body>
     <div class="container" id="quiz-app">
@@ -317,19 +57,14 @@
           </ul>
         </div>
 
-        <button
-          type="button"
-          id="intro-example-btn"
-          class="hidden"
-          onclick="showExample()"
-        >
+        <button type="button" id="intro-example-btn" class="hidden">
           Voir l'exemple
         </button>
-        <button type="button" onclick="beginQuiz()">
+        <button type="button" data-action="begin-quiz">
           Commencer le Quiz 🚀
         </button>
         <br />
-        <button type="button" class="btn-secondary" onclick="showHomeScreen()">
+        <button type="button" class="btn-secondary" data-action="go-home">
           ← Accueil
         </button>
       </div>
@@ -339,23 +74,21 @@
         <h2>Exemple officiel</h2>
         <p>Voici à quoi ressemble une question et sa résolution :</p>
         <p class="tagline" id="example-tagline"></p>
-        <div style="margin: 15px 0">
+        <div class="example-poster-wrap">
           <img
             id="example-poster"
+            class="example-poster"
             src=""
             alt="Exemple"
-            style="max-height: 300px; border-radius: 6px"
+            decoding="async"
           />
         </div>
-        <p
-          id="example-answer"
-          style="color: var(--btn-choice); font-weight: bold"
-        ></p>
-        <button type="button" onclick="beginQuiz()">
+        <p id="example-answer" class="example-answer"></p>
+        <button type="button" data-action="begin-quiz">
           Commencer le Quiz 🚀
         </button>
         <br />
-        <button type="button" class="btn-secondary" onclick="showIntroScreen()">
+        <button type="button" class="btn-secondary" data-action="show-intro">
           ← Retour
         </button>
       </div>
@@ -365,13 +98,9 @@
         <div class="quiz-header">
           <div class="quiz-header-info">
             <span class="quiz-name" id="q-quiz-title"></span>
-            <h2 id="q-counter" style="margin: 0"></h2>
+            <h2 id="q-counter" class="quiz-counter"></h2>
           </div>
-          <button
-            type="button"
-            class="btn-secondary"
-            onclick="showHomeScreen()"
-          >
+          <button type="button" class="btn-secondary" data-action="go-home">
             ← Accueil
           </button>
         </div>
@@ -379,10 +108,10 @@
         <p class="tagline" id="q-tagline"></p>
 
         <div id="action-buttons">
-          <button type="button" onclick="showChoices()">
+          <button type="button" data-action="show-choices">
             Afficher les 4 propositions
           </button>
-          <button type="button" class="btn-reveal" onclick="revealAnswer()">
+          <button type="button" class="btn-reveal" data-action="reveal-answer">
             Voir la réponse & l'affiche directement
           </button>
         </div>
@@ -390,19 +119,18 @@
         <div id="choices-container" class="choices"></div>
 
         <div id="poster-container" class="poster-container">
-          <h3
-            id="answer-title"
-            style="
-              color: var(--btn-choice);
-              font-size: 1.4rem;
-              margin-bottom: 10px;
-            "
-          ></h3>
-          <img id="answer-poster" src="" alt="Affiche du film" />
-          <br /><br />
-          <button type="button" onclick="nextQuestion()">
-            Question suivante ➡️
-          </button>
+          <h3 id="answer-title" class="answer-title"></h3>
+          <img
+            id="answer-poster"
+            src=""
+            alt="Affiche du film"
+            decoding="async"
+          />
+          <div class="next-actions">
+            <button type="button" data-action="next-question">
+              Question suivante ➡️
+            </button>
+          </div>
         </div>
       </div>
 
@@ -415,409 +143,11 @@
           <strong id="end-score"></strong>
         </p>
         <br />
-        <button type="button" onclick="replayQuiz()">Rejouer ce quiz</button>
-        <button type="button" class="btn-secondary" onclick="showHomeScreen()">
+        <button type="button" data-action="begin-quiz">Rejouer ce quiz</button>
+        <button type="button" class="btn-secondary" data-action="go-home">
           ← Choisir un autre quiz
         </button>
       </div>
     </div>
-
-    <script>
-      const SYNC_CHANNEL_NAME = 'quiz-cinema-sync';
-      const SYNC_STORAGE_KEY = 'quiz-cinema-state';
-      const syncChannel =
-        typeof BroadcastChannel !== 'undefined'
-          ? new BroadcastChannel(SYNC_CHANNEL_NAME)
-          : null;
-
-      const quizCache = new Map();
-      let catalogThemes = [];
-      let currentScreen = 'home-screen';
-      let currentQuiz = null;
-      let quizData = [];
-      let currentIndex = 0;
-      let score = 0;
-      let choicesShown = false;
-      let answerRevealed = false;
-      let currentChoiceOrder = [];
-      let selectedChoice = null;
-      let isLoadingQuiz = false;
-
-      function getQuizIdFromUrl() {
-        return new URLSearchParams(window.location.search).get('quiz');
-      }
-
-      function setQuizIdInUrl(quizId, { replace = false } = {}) {
-        const url = new URL(window.location.href);
-        if (quizId) {
-          url.searchParams.set('quiz', quizId);
-        } else {
-          url.searchParams.delete('quiz');
-        }
-        const nextUrl = url.pathname + url.search + url.hash;
-        const currUrl =
-          window.location.pathname +
-          window.location.search +
-          window.location.hash;
-        if (nextUrl === currUrl) return;
-        const stateObj = { quiz: quizId || null };
-        if (replace) {
-          window.history.replaceState(stateObj, '', nextUrl);
-        } else {
-          window.history.pushState(stateObj, '', nextUrl);
-        }
-      }
-
-      function findQuizById(quizId) {
-        if (!quizId) return null;
-        for (const group of catalogThemes) {
-          const found = group.quizzes.find((q) => q.id === quizId);
-          if (found) return found;
-        }
-        return null;
-      }
-
-      function buildSyncPayload() {
-        return {
-          type: 'STATE_UPDATE',
-          screen: currentScreen,
-          quiz: currentQuiz
-            ? {
-                id: currentQuiz.id,
-                title: currentQuiz.title,
-                description: currentQuiz.description || '',
-                file: currentQuiz.file,
-                example: currentQuiz.example || null,
-              }
-            : null,
-          currentIndex,
-          total: quizData.length,
-          choicesShown,
-          answerRevealed,
-          choiceOrder: currentChoiceOrder,
-          selectedChoice,
-          score,
-          updatedAt: Date.now(),
-        };
-      }
-
-      function publishState() {
-        const payload = buildSyncPayload();
-        try {
-          localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
-        } catch (err) {
-          console.warn('Could not persist quiz sync state:', err);
-        }
-        if (syncChannel) {
-          syncChannel.postMessage(payload);
-        }
-      }
-
-      if (syncChannel) {
-        syncChannel.addEventListener('message', (event) => {
-          if (event.data && event.data.type === 'REQUEST_STATE') {
-            publishState();
-          }
-        });
-      }
-
-      function setHomeStatus(message = '', isError = false) {
-        const statusEl = document.getElementById('home-status');
-        if (!message) {
-          statusEl.classList.add('hidden');
-          statusEl.classList.remove('error');
-          statusEl.textContent = '';
-          return;
-        }
-        statusEl.textContent = message;
-        statusEl.classList.toggle('error', isError);
-        statusEl.classList.remove('hidden');
-      }
-
-      function showScreen(screenId) {
-        currentScreen = screenId;
-        [
-          'home-screen',
-          'intro-screen',
-          'example-screen',
-          'question-screen',
-          'end-screen',
-        ].forEach((id) => {
-          document
-            .getElementById(id)
-            .classList.toggle('hidden', id !== screenId);
-        });
-        publishState();
-      }
-
-      function showHomeScreen({ updateUrl = true } = {}) {
-        if (updateUrl) {
-          setQuizIdInUrl(null);
-        }
-        setHomeStatus('');
-        showScreen('home-screen');
-      }
-
-      function showIntroScreen() {
-        showScreen('intro-screen');
-      }
-
-      function showExample() {
-        if (!currentQuiz || !currentQuiz.example) return;
-        const { tagline, answer, poster } = currentQuiz.example;
-        document.getElementById('example-tagline').textContent = `"${tagline}"`;
-        const posterImg = document.getElementById('example-poster');
-        posterImg.src = poster;
-        posterImg.alt = answer;
-        document.getElementById('example-answer').textContent =
-          `Réponse : ${answer}`;
-        showScreen('example-screen');
-      }
-
-      function renderCatalog(themes) {
-        const container = document.getElementById('catalog-container');
-        container.innerHTML = '';
-
-        themes.forEach((group) => {
-          const section = document.createElement('section');
-          section.className = 'theme-section';
-
-          const heading = document.createElement('h2');
-          heading.className = 'theme-title';
-          heading.textContent = `${group.icon ? `${group.icon} ` : ''}${group.theme}`;
-          section.appendChild(heading);
-
-          const grid = document.createElement('div');
-          grid.className = 'quiz-grid';
-
-          group.quizzes.forEach((quiz) => {
-            const card = document.createElement('button');
-            card.type = 'button';
-            card.className = 'quiz-card';
-            card.addEventListener('click', () => startQuiz(quiz));
-
-            const title = document.createElement('span');
-            title.className = 'quiz-card-title';
-            title.textContent = quiz.title;
-
-            const desc = document.createElement('span');
-            desc.className = 'quiz-card-desc';
-            desc.textContent = quiz.description;
-
-            const cta = document.createElement('span');
-            cta.className = 'quiz-card-cta';
-            cta.textContent = 'Jouer →';
-
-            card.appendChild(title);
-            card.appendChild(desc);
-            card.appendChild(cta);
-            grid.appendChild(card);
-          });
-
-          section.appendChild(grid);
-          container.appendChild(section);
-        });
-      }
-
-      async function loadCatalog() {
-        setHomeStatus('Chargement des quiz...');
-        try {
-          const response = await fetch('./quiz/catalog.json');
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          catalogThemes = await response.json();
-          renderCatalog(catalogThemes);
-          setHomeStatus('');
-
-          const initialQuizId = getQuizIdFromUrl();
-          if (initialQuizId) {
-            const initialQuiz = findQuizById(initialQuizId);
-            if (initialQuiz) {
-              await startQuiz(initialQuiz, { updateUrl: false });
-            } else {
-              setHomeStatus(
-                `Quiz introuvable dans le catalogue : « ${initialQuizId} ».`,
-                true
-              );
-              publishState();
-            }
-          } else {
-            publishState();
-          }
-        } catch (err) {
-          console.error('Failed to load catalog:', err);
-          setHomeStatus(
-            'Impossible de charger la liste des quiz disponibles.',
-            true
-          );
-          publishState();
-        }
-      }
-
-      async function loadQuizData(file) {
-        if (quizCache.has(file)) {
-          return quizCache.get(file);
-        }
-        const response = await fetch(file);
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const data = await response.json();
-        quizCache.set(file, data);
-        return data;
-      }
-
-      async function startQuiz(quiz, { updateUrl = true } = {}) {
-        if (isLoadingQuiz) return;
-        isLoadingQuiz = true;
-
-        const cards = document.querySelectorAll('.quiz-card');
-        cards.forEach((card) => (card.disabled = true));
-        setHomeStatus(`Chargement de « ${quiz.title} »...`);
-
-        try {
-          quizData = await loadQuizData(quiz.file);
-          currentQuiz = quiz;
-          currentIndex = 0;
-          score = 0;
-          choicesShown = false;
-          answerRevealed = false;
-          currentChoiceOrder = [];
-          selectedChoice = null;
-          if (updateUrl) {
-            setQuizIdInUrl(quiz.id);
-          }
-          setHomeStatus('');
-
-          document.getElementById('intro-title').textContent = quiz.title;
-          document.getElementById('intro-description').textContent =
-            quiz.description || '';
-          document.getElementById('intro-count').textContent =
-            `${quizData.length} question${quizData.length > 1 ? 's' : ''}`;
-          document
-            .getElementById('intro-example-btn')
-            .classList.toggle('hidden', !quiz.example);
-
-          showScreen('intro-screen');
-        } catch (err) {
-          console.error('Failed to load quiz data:', err);
-          setHomeStatus(
-            `Impossible de charger le quiz « ${quiz.title} ».`,
-            true
-          );
-          publishState();
-        } finally {
-          isLoadingQuiz = false;
-          cards.forEach((card) => (card.disabled = false));
-        }
-      }
-
-      function beginQuiz() {
-        if (!currentQuiz || quizData.length === 0) {
-          showHomeScreen();
-          return;
-        }
-        currentIndex = 0;
-        score = 0;
-        document.getElementById('q-quiz-title').textContent = currentQuiz.title;
-        loadQuestion();
-        showScreen('question-screen');
-      }
-
-      function replayQuiz() {
-        beginQuiz();
-      }
-
-      function loadQuestion() {
-        const q = quizData[currentIndex];
-        choicesShown = false;
-        answerRevealed = false;
-        selectedChoice = null;
-        currentChoiceOrder = [...q.choices].sort(() => Math.random() - 0.5);
-
-        document.getElementById('q-counter').innerText =
-          `Question ${currentIndex + 1} / ${quizData.length}`;
-        document.getElementById('q-tagline').innerText = `"${q.tagline}"`;
-
-        document.getElementById('action-buttons').style.display = 'block';
-        document.getElementById('choices-container').style.display = 'none';
-        document.getElementById('poster-container').style.display = 'none';
-
-        const choicesContainer = document.getElementById('choices-container');
-        choicesContainer.innerHTML = '';
-        currentChoiceOrder.forEach((choice) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'choice-btn';
-          btn.textContent = choice;
-          btn.addEventListener('click', () => checkChoice(choice));
-          choicesContainer.appendChild(btn);
-        });
-      }
-
-      function showChoices() {
-        choicesShown = true;
-        document.getElementById('choices-container').style.display = 'flex';
-        publishState();
-      }
-
-      function checkChoice(selected) {
-        const q = quizData[currentIndex];
-        selectedChoice = selected;
-        if (selected === q.answer) {
-          score++;
-        }
-        revealAnswer();
-      }
-
-      function revealAnswer() {
-        const q = quizData[currentIndex];
-        answerRevealed = true;
-        document.getElementById('action-buttons').style.display = 'none';
-        document.getElementById('choices-container').style.display = 'none';
-
-        document.getElementById('answer-title').innerText =
-          `Réponse : ${q.answer}`;
-        document.getElementById('answer-poster').src = q.poster.base64;
-        document.getElementById('poster-container').style.display = 'block';
-        publishState();
-      }
-
-      function nextQuestion() {
-        currentIndex++;
-        if (currentIndex < quizData.length) {
-          loadQuestion();
-          publishState();
-        } else {
-          document.getElementById('end-quiz-title').textContent = currentQuiz
-            ? currentQuiz.title
-            : '';
-          document.getElementById('end-score').textContent =
-            `${score} / ${quizData.length}`;
-          showScreen('end-screen');
-        }
-      }
-
-      window.addEventListener('popstate', () => {
-        const quizId = getQuizIdFromUrl();
-        if (quizId) {
-          const quiz = findQuizById(quizId);
-          if (quiz) {
-            startQuiz(quiz, { updateUrl: false });
-          } else {
-            showHomeScreen({ updateUrl: false });
-            setHomeStatus(
-              `Quiz introuvable dans le catalogue : « ${quizId} ».`,
-              true
-            );
-          }
-        } else {
-          showHomeScreen({ updateUrl: false });
-        }
-      });
-
-      loadCatalog();
-    </script>
   </body>
 </html>

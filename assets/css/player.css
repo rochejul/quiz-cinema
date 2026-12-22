@@ -1,0 +1,257 @@
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 720px;
+  background-color: var(--card-bg);
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+h1 {
+  color: var(--accent-color);
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+h2 {
+  color: var(--btn-primary);
+  font-size: 1.2rem;
+  margin-top: 0;
+}
+
+p {
+  line-height: 1.6;
+}
+
+.subtitle {
+  color: var(--muted-color);
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.app-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.theme-section {
+  text-align: left;
+  margin-top: 24px;
+}
+
+.theme-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-color);
+  font-size: 1.15rem;
+  margin: 0 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.quiz-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 18px;
+  background-color: var(--surface-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-color);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.1s;
+}
+
+.quiz-card:hover:not(:disabled) {
+  border-color: var(--accent-color);
+  background: rgba(243, 156, 18, 0.08);
+  transform: translateY(-2px);
+  filter: none;
+}
+
+.quiz-card:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
+.quiz-card-title {
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: var(--accent-color);
+}
+
+.quiz-card-desc {
+  font-size: 0.9rem;
+  font-weight: normal;
+  line-height: 1.45;
+  color: var(--muted-color);
+}
+
+.quiz-card-cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--btn-primary);
+}
+
+.status-msg {
+  margin-top: 16px;
+  color: var(--muted-color);
+  font-size: 0.95rem;
+}
+
+.status-msg.error {
+  color: var(--btn-reveal);
+}
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.quiz-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.quiz-counter {
+  margin: 0;
+}
+
+.quiz-name {
+  font-size: 0.9rem;
+  color: var(--muted-color);
+}
+
+.tagline {
+  font-size: 1.6rem;
+  margin: 25px 0;
+  padding: 15px;
+}
+
+button {
+  background-color: var(--btn-primary);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  margin: 8px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: bold;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+}
+
+button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn-reveal {
+  background-color: var(--btn-reveal);
+}
+
+.choices {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.choice-btn {
+  background-color: var(--btn-choice);
+  text-align: left;
+  padding: 12px 20px;
+  margin: 0;
+}
+
+.example-poster-wrap {
+  margin: 15px 0;
+}
+
+.example-poster {
+  max-height: 300px;
+  border-radius: 6px;
+}
+
+.example-answer {
+  color: var(--btn-choice);
+  font-weight: bold;
+}
+
+.poster-container {
+  display: none;
+  margin-top: 20px;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.answer-title {
+  color: var(--btn-choice);
+  font-size: 1.4rem;
+  margin-bottom: 10px;
+}
+
+.poster-container img {
+  max-width: 100%;
+  height: 380px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 2px solid #444;
+  background: #000;
+}
+
+.next-actions {
+  margin-top: 20px;
+}
+
+.rules-box {
+  background: rgba(52, 152, 219, 0.1);
+  border: 1px solid var(--btn-primary);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+.rules-box h3 {
+  margin-top: 0;
+}
+
+.rules-box ul {
+  margin-bottom: 0;
+}
