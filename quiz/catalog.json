@@ -13,6 +13,12 @@
           "answer": "Alien, le 8ème passager",
           "poster": "https://media.senscritique.com/media/000022849558/300/alien_le_8eme_passager.png"
         }
+      },
+      {
+        "id": "movies-halloween-v1",
+        "title": "Films d'Halloween (v1)",
+        "description": "Saurez-vous retrouver ces 15 films qui se déroulent pendant Halloween à partir d'un court indice sans spoiler ?",
+        "file": "./quiz/movies/halloween-v1.json"
       }
     ]
   }
