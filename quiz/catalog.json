@@ -1,0 +1,19 @@
+[
+  {
+    "theme": "Films",
+    "icon": "🎬",
+    "quizzes": [
+      {
+        "id": "movies-taglines-v1",
+        "title": "Les Taglines d'Affiches (v1)",
+        "description": "Saurez-vous retrouver le film culte à partir de la phrase inscrite sur son affiche française officielle ?",
+        "file": "./quiz/movies/taglines-v1.json",
+        "example": {
+          "tagline": "Dans l'espace, personne ne vous entend crier.",
+          "answer": "Alien, le 8ème passager",
+          "poster": "https://media.senscritique.com/media/000022849558/300/alien_le_8eme_passager.png"
+        }
+      }
+    ]
+  }
+]
