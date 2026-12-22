@@ -190,6 +190,35 @@
         border-color: var(--accent-color);
         filter: none;
       }
+      .btn-link {
+        display: inline-block;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background 0.2s,
+          transform 0.1s;
+      }
+      .app-topbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .btn-host {
+        color: var(--accent-color);
+        border-color: rgba(243, 156, 18, 0.5);
+        background-color: rgba(243, 156, 18, 0.08);
+      }
+      .btn-host:hover {
+        background-color: rgba(243, 156, 18, 0.18);
+        border-color: var(--accent-color);
+      }
       .choices {
         display: none;
         flex-direction: column;
@@ -245,6 +274,17 @@
   </head>
   <body>
     <div class="container" id="quiz-app">
+      <div class="app-topbar">
+        <a
+          id="host-view-link"
+          href="./animateur.html"
+          target="quiz-cinema-host"
+          class="btn-secondary btn-link btn-host"
+        >
+          🎤 Vue animateur
+        </a>
+      </div>
+
       <!-- ÉCRAN 1 : ACCUEIL / CATALOGUE -->
       <div id="home-screen">
         <h1>🎬 Quiz Cinéma</h1>
@@ -383,12 +423,103 @@
     </div>
 
     <script>
+      const SYNC_CHANNEL_NAME = 'quiz-cinema-sync';
+      const SYNC_STORAGE_KEY = 'quiz-cinema-state';
+      const syncChannel =
+        typeof BroadcastChannel !== 'undefined'
+          ? new BroadcastChannel(SYNC_CHANNEL_NAME)
+          : null;
+
       const quizCache = new Map();
+      let catalogThemes = [];
+      let currentScreen = 'home-screen';
       let currentQuiz = null;
       let quizData = [];
       let currentIndex = 0;
       let score = 0;
+      let choicesShown = false;
+      let answerRevealed = false;
+      let currentChoiceOrder = [];
+      let selectedChoice = null;
       let isLoadingQuiz = false;
+
+      function getQuizIdFromUrl() {
+        return new URLSearchParams(window.location.search).get('quiz');
+      }
+
+      function setQuizIdInUrl(quizId, { replace = false } = {}) {
+        const url = new URL(window.location.href);
+        if (quizId) {
+          url.searchParams.set('quiz', quizId);
+        } else {
+          url.searchParams.delete('quiz');
+        }
+        const nextUrl = url.pathname + url.search + url.hash;
+        const currUrl =
+          window.location.pathname +
+          window.location.search +
+          window.location.hash;
+        if (nextUrl === currUrl) return;
+        const stateObj = { quiz: quizId || null };
+        if (replace) {
+          window.history.replaceState(stateObj, '', nextUrl);
+        } else {
+          window.history.pushState(stateObj, '', nextUrl);
+        }
+      }
+
+      function findQuizById(quizId) {
+        if (!quizId) return null;
+        for (const group of catalogThemes) {
+          const found = group.quizzes.find((q) => q.id === quizId);
+          if (found) return found;
+        }
+        return null;
+      }
+
+      function buildSyncPayload() {
+        return {
+          type: 'STATE_UPDATE',
+          screen: currentScreen,
+          quiz: currentQuiz
+            ? {
+                id: currentQuiz.id,
+                title: currentQuiz.title,
+                description: currentQuiz.description || '',
+                file: currentQuiz.file,
+                example: currentQuiz.example || null,
+              }
+            : null,
+          currentIndex,
+          total: quizData.length,
+          choicesShown,
+          answerRevealed,
+          choiceOrder: currentChoiceOrder,
+          selectedChoice,
+          score,
+          updatedAt: Date.now(),
+        };
+      }
+
+      function publishState() {
+        const payload = buildSyncPayload();
+        try {
+          localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          console.warn('Could not persist quiz sync state:', err);
+        }
+        if (syncChannel) {
+          syncChannel.postMessage(payload);
+        }
+      }
+
+      if (syncChannel) {
+        syncChannel.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'REQUEST_STATE') {
+            publishState();
+          }
+        });
+      }
 
       function setHomeStatus(message = '', isError = false) {
         const statusEl = document.getElementById('home-status');
@@ -404,6 +535,7 @@
       }
 
       function showScreen(screenId) {
+        currentScreen = screenId;
         [
           'home-screen',
           'intro-screen',
@@ -415,9 +547,13 @@
             .getElementById(id)
             .classList.toggle('hidden', id !== screenId);
         });
+        publishState();
       }
 
-      function showHomeScreen() {
+      function showHomeScreen({ updateUrl = true } = {}) {
+        if (updateUrl) {
+          setQuizIdInUrl(null);
+        }
         setHomeStatus('');
         showScreen('home-screen');
       }
@@ -490,15 +626,32 @@
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }
-          const themes = await response.json();
-          renderCatalog(themes);
+          catalogThemes = await response.json();
+          renderCatalog(catalogThemes);
           setHomeStatus('');
+
+          const initialQuizId = getQuizIdFromUrl();
+          if (initialQuizId) {
+            const initialQuiz = findQuizById(initialQuizId);
+            if (initialQuiz) {
+              await startQuiz(initialQuiz, { updateUrl: false });
+            } else {
+              setHomeStatus(
+                `Quiz introuvable dans le catalogue : « ${initialQuizId} ».`,
+                true
+              );
+              publishState();
+            }
+          } else {
+            publishState();
+          }
         } catch (err) {
           console.error('Failed to load catalog:', err);
           setHomeStatus(
             'Impossible de charger la liste des quiz disponibles.',
             true
           );
+          publishState();
         }
       }
 
@@ -515,7 +668,7 @@
         return data;
       }
 
-      async function startQuiz(quiz) {
+      async function startQuiz(quiz, { updateUrl = true } = {}) {
         if (isLoadingQuiz) return;
         isLoadingQuiz = true;
 
@@ -526,6 +679,15 @@
         try {
           quizData = await loadQuizData(quiz.file);
           currentQuiz = quiz;
+          currentIndex = 0;
+          score = 0;
+          choicesShown = false;
+          answerRevealed = false;
+          currentChoiceOrder = [];
+          selectedChoice = null;
+          if (updateUrl) {
+            setQuizIdInUrl(quiz.id);
+          }
           setHomeStatus('');
 
           document.getElementById('intro-title').textContent = quiz.title;
@@ -544,6 +706,7 @@
             `Impossible de charger le quiz « ${quiz.title} ».`,
             true
           );
+          publishState();
         } finally {
           isLoadingQuiz = false;
           cards.forEach((card) => (card.disabled = false));
@@ -558,8 +721,8 @@
         currentIndex = 0;
         score = 0;
         document.getElementById('q-quiz-title').textContent = currentQuiz.title;
-        showScreen('question-screen');
         loadQuestion();
+        showScreen('question-screen');
       }
 
       function replayQuiz() {
@@ -568,6 +731,11 @@
 
       function loadQuestion() {
         const q = quizData[currentIndex];
+        choicesShown = false;
+        answerRevealed = false;
+        selectedChoice = null;
+        currentChoiceOrder = [...q.choices].sort(() => Math.random() - 0.5);
+
         document.getElementById('q-counter').innerText =
           `Question ${currentIndex + 1} / ${quizData.length}`;
         document.getElementById('q-tagline').innerText = `"${q.tagline}"`;
@@ -578,24 +746,25 @@
 
         const choicesContainer = document.getElementById('choices-container');
         choicesContainer.innerHTML = '';
-        [...q.choices]
-          .sort(() => Math.random() - 0.5)
-          .forEach((choice) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'choice-btn';
-            btn.textContent = choice;
-            btn.addEventListener('click', () => checkChoice(choice));
-            choicesContainer.appendChild(btn);
-          });
+        currentChoiceOrder.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = choice;
+          btn.addEventListener('click', () => checkChoice(choice));
+          choicesContainer.appendChild(btn);
+        });
       }
 
       function showChoices() {
+        choicesShown = true;
         document.getElementById('choices-container').style.display = 'flex';
+        publishState();
       }
 
       function checkChoice(selected) {
         const q = quizData[currentIndex];
+        selectedChoice = selected;
         if (selected === q.answer) {
           score++;
         }
@@ -604,6 +773,7 @@
 
       function revealAnswer() {
         const q = quizData[currentIndex];
+        answerRevealed = true;
         document.getElementById('action-buttons').style.display = 'none';
         document.getElementById('choices-container').style.display = 'none';
 
@@ -611,12 +781,14 @@
           `Réponse : ${q.answer}`;
         document.getElementById('answer-poster').src = q.poster.base64;
         document.getElementById('poster-container').style.display = 'block';
+        publishState();
       }
 
       function nextQuestion() {
         currentIndex++;
         if (currentIndex < quizData.length) {
           loadQuestion();
+          publishState();
         } else {
           document.getElementById('end-quiz-title').textContent = currentQuiz
             ? currentQuiz.title
@@ -626,6 +798,24 @@
           showScreen('end-screen');
         }
       }
+
+      window.addEventListener('popstate', () => {
+        const quizId = getQuizIdFromUrl();
+        if (quizId) {
+          const quiz = findQuizById(quizId);
+          if (quiz) {
+            startQuiz(quiz, { updateUrl: false });
+          } else {
+            showHomeScreen({ updateUrl: false });
+            setHomeStatus(
+              `Quiz introuvable dans le catalogue : « ${quizId} ».`,
+              true
+            );
+          }
+        } else {
+          showHomeScreen({ updateUrl: false });
+        }
+      });
 
       loadCatalog();
     </script>
